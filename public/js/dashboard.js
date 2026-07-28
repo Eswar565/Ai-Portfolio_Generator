@@ -503,13 +503,16 @@ const DashboardApp = {
             profilePhoto: this.resumeData.profilePhoto || null
           };
 
-          const res = await fetch('/api/portfolio/create', {
+          const API_BASE = window.API_BASE_URL || '';
+          const res = await fetch(`${API_BASE}/api/portfolio/create`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)
           });
 
           this.currentPortfolio = await res.json();
+          sessionStorage.setItem('currentResumeData', JSON.stringify(this.currentPortfolio));
+          localStorage.setItem('currentResumeData', JSON.stringify(this.currentPortfolio));
           const portfolioUrl = `${window.location.origin}/portfolio/${this.currentPortfolio.slug}`;
 
           if (urlInput) urlInput.value = portfolioUrl;

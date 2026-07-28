@@ -21,9 +21,11 @@ const PortfolioApp = {
     const pathParts = window.location.pathname.split('/').filter(Boolean);
     const slug = pathParts[pathParts.length - 1];
 
+    const API_BASE = window.API_BASE_URL || '';
+
     if (slug && slug !== 'portfolio' && slug !== 'portfolio.html') {
       try {
-        const res = await fetch(`/api/portfolio/slug/${slug}`);
+        const res = await fetch(`${API_BASE}/api/portfolio/slug/${slug}`);
         if (res.ok) {
           this.data = await res.json();
         }
@@ -32,15 +34,15 @@ const PortfolioApp = {
       }
     }
 
-    // Fallback to sessionStorage if slug not found
+    // Fallback to sessionStorage or localStorage if slug not found
     if (!this.data) {
-      const raw = sessionStorage.getItem('currentResumeData');
+      const raw = sessionStorage.getItem('currentResumeData') || localStorage.getItem('currentResumeData');
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
           this.data = {
             personalInfo: parsed.personalInfo,
-            careerDomain: { selected: "Full Stack Development" },
+            careerDomain: parsed.careerDomain || { selected: "Full Stack Development" },
             skills: parsed.skills || [],
             projects: parsed.projects || [],
             education: parsed.education || [],
@@ -48,7 +50,7 @@ const PortfolioApp = {
             certifications: parsed.certifications || [],
             socialLinks: parsed.socialLinks || {},
             profilePhoto: parsed.profilePhoto || null,
-            theme: "midnight-purple"
+            theme: parsed.theme || "midnight-purple"
           };
         } catch (e) {
           console.error("Failed to parse session data", e);
@@ -58,6 +60,8 @@ const PortfolioApp = {
 
     if (this.data) {
       this.renderPortfolio();
+    } else {
+      console.warn("No portfolio data found in server or session.");
     }
   },
 
@@ -493,7 +497,8 @@ const PortfolioApp = {
 
     try {
       const cleanUser = input.replace(/^https?:\/\/github.com\//i, '').replace(/^@/, '').split('/')[0];
-      const res = await fetch(`/api/github/${cleanUser}`);
+      const API_BASE = window.API_BASE_URL || '';
+      const res = await fetch(`${API_BASE}/api/github/${cleanUser}`);
 
       if (!res.ok) {
         throw new Error('GitHub API user error');

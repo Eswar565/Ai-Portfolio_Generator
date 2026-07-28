@@ -307,8 +307,9 @@ function initFormUploads() {
           parsedResume.profilePhoto = profilePhotoPath;
         }
 
-        // Save session state to localStorage
+        // Save session state to sessionStorage and localStorage
         sessionStorage.setItem('currentResumeData', JSON.stringify(parsedResume));
+        localStorage.setItem('currentResumeData', JSON.stringify(parsedResume));
 
         // Redirect to dashboard page
         window.location.href = '/dashboard';

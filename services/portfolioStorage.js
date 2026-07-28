@@ -15,22 +15,32 @@ const initializeDataFile = () => {
   }
 };
 
+let inMemoryPortfolios = [];
+
 // Read all portfolios
 const getAllPortfolios = () => {
-  initializeDataFile();
   try {
+    initializeDataFile();
     const data = fs.readFileSync(dataFilePath, 'utf8');
-    return JSON.parse(data || '[]');
+    const diskList = JSON.parse(data || '[]');
+    const map = new Map();
+    diskList.forEach(p => map.set(p.id, p));
+    inMemoryPortfolios.forEach(p => map.set(p.id, p));
+    return Array.from(map.values());
   } catch (err) {
-    console.error('Error reading portfolios.json:', err);
-    return [];
+    return inMemoryPortfolios;
   }
 };
 
 // Save all portfolios
 const saveAllPortfolios = (portfolios) => {
-  initializeDataFile();
-  fs.writeFileSync(dataFilePath, JSON.stringify(portfolios, null, 2));
+  inMemoryPortfolios = portfolios;
+  try {
+    initializeDataFile();
+    fs.writeFileSync(dataFilePath, JSON.stringify(portfolios, null, 2));
+  } catch (err) {
+    console.warn('Could not persist portfolios.json to disk (using in-memory store):', err.message);
+  }
 };
 
 // Create a new portfolio or update if matching ID/email
