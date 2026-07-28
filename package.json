@@ -3,11 +3,7 @@
   "version": "1.0.0",
   "description": "AI Career Portfolio - An AI-powered resume analyzer and portfolio generator",
   "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "nodemon server.js",
-    "dev:debug": "nodemon --inspect server.js"
-  },
+ 
   "keywords": [
     "ai",
     "portfolio",

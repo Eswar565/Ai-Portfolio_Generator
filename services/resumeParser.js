@@ -63,14 +63,14 @@ const parseResume = async (fileOrPath) => {
  * Save uploaded file to uploads directory
  */
 const saveUploadedFile = (file, folder) => {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
     try {
       const uploadDir = path.join(__dirname, '..', 'uploads', folder);
       if (!fs.existsSync(uploadDir)) {
         fs.mkdirSync(uploadDir, { recursive: true });
       }
 
-      const fileExtension = path.extname(file.originalname);
+      const fileExtension = path.extname(file.originalname || '.png');
       const filename = `${uuidv4()}${fileExtension}`;
       const filePath = path.join(uploadDir, filename);
 
@@ -79,14 +79,14 @@ const saveUploadedFile = (file, folder) => {
       } else if (file.path && fs.existsSync(file.path)) {
         fs.copyFileSync(file.path, filePath);
       } else {
-        throw new Error('No valid file content found');
+        return resolve(null);
       }
 
       const relativePath = path.join('uploads', folder, filename).replace(/\\/g, '/');
       resolve(relativePath);
     } catch (error) {
-      console.error('Error saving uploaded file:', error);
-      reject(new Error(`Failed to save file: ${error.message}`));
+      console.warn('Warning: Could not save uploaded file to local disk:', error.message);
+      resolve(null);
     }
   });
 };

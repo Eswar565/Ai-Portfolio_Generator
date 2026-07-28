@@ -74,3 +74,5 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`AI Career Portfolio server is running on http://localhost:${PORT}`);
 });
+
+module.exports = app;
