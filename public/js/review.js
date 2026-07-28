@@ -3,8 +3,47 @@
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
+  initGlobalThemeMode();
   ReviewApp.init();
 });
+
+function initGlobalThemeMode() {
+  const savedMode = localStorage.getItem('theme-mode') || 'dark';
+  applyGlobalThemeMode(savedMode);
+
+  const toggleBtns = document.querySelectorAll('#nav-mode-toggle, #mode-toggle-btn');
+  toggleBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const isLight = document.body.classList.contains('light-mode');
+      const newMode = isLight ? 'dark' : 'light';
+      localStorage.setItem('theme-mode', newMode);
+      applyGlobalThemeMode(newMode);
+    });
+  });
+}
+
+function applyGlobalThemeMode(mode) {
+  if (mode === 'light') {
+    document.body.classList.add('light-mode');
+  } else {
+    document.body.classList.remove('light-mode');
+  }
+
+  const toggleBtns = document.querySelectorAll('#nav-mode-toggle, #mode-toggle-btn');
+  toggleBtns.forEach(btn => {
+    const sun = btn.querySelector('.sun-icon');
+    const moon = btn.querySelector('.moon-icon');
+    if (mode === 'light') {
+      if (sun) sun.style.display = 'none';
+      if (moon) moon.style.display = 'inline-block';
+      btn.setAttribute('title', 'Switch to Dark Mode');
+    } else {
+      if (sun) sun.style.display = 'inline-block';
+      if (moon) moon.style.display = 'none';
+      btn.setAttribute('title', 'Switch to Light Mode');
+    }
+  });
+}
 
 const ReviewApp = {
   resumeData: null,
