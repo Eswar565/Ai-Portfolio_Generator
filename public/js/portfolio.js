@@ -11,6 +11,7 @@ const PortfolioApp = {
 
   async init() {
     this.setupThemeSwitcher();
+    this.setupDownloadPortfolio();
     this.setupMobileMenu();
     await this.loadPortfolioData();
   },
@@ -132,18 +133,193 @@ const PortfolioApp = {
   },
 
   setTheme(themeName) {
-    document.body.className = `theme-${themeName}`;
+    const isLight = document.body.classList.contains('light-mode');
+    document.body.className = `theme-${themeName}${isLight ? ' light-mode' : ''}`;
+    this.currentThemeName = themeName;
     document.querySelectorAll('.theme-dot-btn').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.theme === themeName);
     });
   },
 
   setupThemeSwitcher() {
+    // Theme color dots
     document.querySelectorAll('.theme-dot-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         this.setTheme(btn.dataset.theme);
       });
     });
+
+    // Light / Dark mode toggle
+    const savedMode = localStorage.getItem('theme-mode') || 'dark';
+    this.applyThemeMode(savedMode);
+
+    const toggleBtns = document.querySelectorAll('#mode-toggle-btn, #nav-mode-toggle');
+    toggleBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const isLight = document.body.classList.contains('light-mode');
+        const newMode = isLight ? 'dark' : 'light';
+        localStorage.setItem('theme-mode', newMode);
+        this.applyThemeMode(newMode);
+      });
+    });
+  },
+
+  applyThemeMode(mode) {
+    if (mode === 'light') {
+      document.body.classList.add('light-mode');
+    } else {
+      document.body.classList.remove('light-mode');
+    }
+
+    const toggleBtns = document.querySelectorAll('#mode-toggle-btn, #nav-mode-toggle');
+    toggleBtns.forEach(btn => {
+      const sun = btn.querySelector('.sun-icon');
+      const moon = btn.querySelector('.moon-icon');
+      if (mode === 'light') {
+        if (sun) sun.style.display = 'none';
+        if (moon) moon.style.display = 'inline-block';
+        btn.setAttribute('title', 'Switch to Dark Mode');
+      } else {
+        if (sun) sun.style.display = 'inline-block';
+        if (moon) moon.style.display = 'none';
+        btn.setAttribute('title', 'Switch to Light Mode');
+      }
+    });
+  },
+
+  setupDownloadPortfolio() {
+    const downloadBtn = document.getElementById('download-portfolio-btn');
+    const heroDownloadBtn = document.getElementById('hero-download-btn');
+    const menu = document.getElementById('download-dropdown-menu');
+    const pdfOpt = document.getElementById('download-pdf-opt');
+    const printOpt = document.getElementById('print-pdf-opt');
+    const htmlOpt = document.getElementById('download-html-opt');
+    const jsonOpt = document.getElementById('download-json-opt');
+
+    if (downloadBtn && menu) {
+      downloadBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!downloadBtn.contains(e.target) && !menu.contains(e.target)) {
+          menu.classList.add('hidden');
+        }
+      });
+    }
+
+    if (heroDownloadBtn) {
+      heroDownloadBtn.addEventListener('click', () => {
+        if (menu) {
+          menu.classList.remove('hidden');
+          menu.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } else {
+          this.downloadPdfDirect();
+        }
+      });
+    }
+
+    if (pdfOpt) {
+      pdfOpt.addEventListener('click', () => {
+        if (menu) menu.classList.add('hidden');
+        this.downloadPdfDirect();
+      });
+    }
+
+    if (printOpt) {
+      printOpt.addEventListener('click', () => {
+        if (menu) menu.classList.add('hidden');
+        window.print();
+      });
+    }
+
+    if (jsonOpt) {
+      jsonOpt.addEventListener('click', () => {
+        if (menu) menu.classList.add('hidden');
+        this.downloadJson();
+      });
+    }
+
+    if (htmlOpt) {
+      htmlOpt.addEventListener('click', () => {
+        if (menu) menu.classList.add('hidden');
+        this.downloadStandaloneHtml();
+      });
+    }
+  },
+
+  async downloadPdfDirect() {
+    const name = (this.data?.personalInfo?.fullName || 'Portfolio').replace(/\s+/g, '_');
+    const filename = `${name}_Portfolio.pdf`;
+
+    if (typeof html2pdf !== 'undefined') {
+      const elementsToHide = document.querySelectorAll(
+        '.portfolio-action-group, .sticky-nav, .mobile-toggle, #particles-canvas'
+      );
+
+      const originalStyles = [];
+      elementsToHide.forEach(el => {
+        originalStyles.push({ el, display: el.style.display });
+        el.style.display = 'none';
+      });
+
+      const opt = {
+        margin: [8, 8, 8, 8],
+        filename: filename,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          logging: false,
+          scrollY: 0
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+      };
+
+      try {
+        await html2pdf().set(opt).from(document.body).save();
+      } catch (err) {
+        console.error('Direct PDF download error, falling back to print window:', err);
+        window.print();
+      } finally {
+        originalStyles.forEach(item => {
+          item.el.style.display = item.display;
+        });
+      }
+    } else {
+      window.print();
+    }
+  },
+
+  downloadJson() {
+    if (!this.data) return;
+    const jsonStr = JSON.stringify(this.data, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const name = (this.data.personalInfo?.fullName || 'Portfolio').replace(/\s+/g, '_');
+    a.href = url;
+    a.download = `${name}_Portfolio_Data.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  },
+
+  downloadStandaloneHtml() {
+    const name = (this.data?.personalInfo?.fullName || 'Developer').replace(/\s+/g, '_');
+    const fullHtml = document.documentElement.outerHTML;
+    const blob = new Blob([fullHtml], { type: 'text/html' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${name}_Portfolio.html`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   },
 
   startTypingEffect(phrases) {

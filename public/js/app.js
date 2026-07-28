@@ -3,10 +3,49 @@
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
+  initGlobalThemeMode();
   initParticleCanvas();
   initFormUploads();
   checkExistingSession();
 });
+
+function initGlobalThemeMode() {
+  const savedMode = localStorage.getItem('theme-mode') || 'dark';
+  applyGlobalThemeMode(savedMode);
+
+  const toggleBtns = document.querySelectorAll('#nav-mode-toggle, #mode-toggle-btn');
+  toggleBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const isLight = document.body.classList.contains('light-mode');
+      const newMode = isLight ? 'dark' : 'light';
+      localStorage.setItem('theme-mode', newMode);
+      applyGlobalThemeMode(newMode);
+    });
+  });
+}
+
+function applyGlobalThemeMode(mode) {
+  if (mode === 'light') {
+    document.body.classList.add('light-mode');
+  } else {
+    document.body.classList.remove('light-mode');
+  }
+
+  const toggleBtns = document.querySelectorAll('#nav-mode-toggle, #mode-toggle-btn');
+  toggleBtns.forEach(btn => {
+    const sun = btn.querySelector('.sun-icon');
+    const moon = btn.querySelector('.moon-icon');
+    if (mode === 'light') {
+      if (sun) sun.style.display = 'none';
+      if (moon) moon.style.display = 'inline-block';
+      btn.setAttribute('title', 'Switch to Dark Mode');
+    } else {
+      if (sun) sun.style.display = 'inline-block';
+      if (moon) moon.style.display = 'none';
+      btn.setAttribute('title', 'Switch to Light Mode');
+    }
+  });
+}
 
 /**
  * Animated Canvas Background Particles & Network Lines
@@ -214,13 +253,15 @@ function initFormUploads() {
           formData.append('photo', selectedPhotoFile);
         }
 
+        const API_BASE = window.API_BASE_URL || '';
+
         // Upload resume file & extract text
-        const uploadRes = await fetch('/api/resume/upload', {
+        const uploadRes = await fetch(`${API_BASE}/api/resume/upload`, {
           method: 'POST',
           body: formData
         });
 
-        const uploadData = await uploadRes.json();
+        const uploadData = await parseJsonResponse(uploadRes);
         if (!uploadRes.ok) {
           throw new Error(uploadData.message || 'Unable to read this resume. Please upload a valid text-based PDF.');
         }
@@ -228,13 +269,13 @@ function initFormUploads() {
         const { resumeText, profilePhotoPath } = uploadData.data;
 
         // Perform AI Resume Analysis
-        const analyzeRes = await fetch('/api/resume/analyze', {
+        const analyzeRes = await fetch(`${API_BASE}/api/resume/analyze`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ resumeText })
         });
 
-        const parsedResume = await analyzeRes.json();
+        const parsedResume = await parseJsonResponse(analyzeRes);
         if (!analyzeRes.ok) {
           throw new Error('Failed to analyze resume with AI.');
         }
@@ -311,4 +352,16 @@ function checkExistingSession() {
   if (data && link) {
     link.style.display = 'inline-flex';
   }
+}
+
+async function parseJsonResponse(res) {
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) {
+    const text = await res.text();
+    if (text.includes('<!DOCTYPE') || text.includes('<html')) {
+      throw new Error(`Server returned HTML (Status ${res.status}). If hosted on a static provider like Tiiny Host, deploy the Node.js backend to Render.com or Railway.`);
+    }
+    throw new Error(`Server returned non-JSON response (${res.status}).`);
+  }
+  return await res.json();
 }

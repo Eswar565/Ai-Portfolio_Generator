@@ -40,6 +40,91 @@
   --font-body: 'Inter', sans-serif;
 }
 
+/* Light Mode System Override */
+body.light-mode {
+  --bg-dark: #f8fafc;
+  --bg-card: rgba(255, 255, 255, 0.85);
+  --bg-card-hover: rgba(255, 255, 255, 0.95);
+  --bg-glass: rgba(0, 0, 0, 0.03);
+  --bg-input: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #475569;
+  --text-dim: #64748b;
+  --border-color: rgba(0, 0, 0, 0.1);
+  --border-focus: rgba(99, 102, 241, 0.6);
+  --glow-shadow: 0 0 20px rgba(139, 92, 246, 0.18);
+  --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  --glass-border: 1px solid rgba(0, 0, 0, 0.08);
+  background-color: var(--bg-dark);
+  color: var(--text-main);
+}
+
+body.light-mode #particles-canvas {
+  background: radial-gradient(circle at 50% 20%, #e2e8f0 0%, #f8fafc 70%);
+}
+
+body.light-mode .glass,
+body.light-mode .glass-card {
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .form-input,
+body.light-mode .form-textarea,
+body.light-mode .form-select {
+  background-color: #ffffff;
+  color: #0f172a;
+  border-color: rgba(0, 0, 0, 0.15);
+}
+
+body.light-mode .form-input::placeholder,
+body.light-mode .form-textarea::placeholder {
+  color: #94a3b8;
+}
+
+body.light-mode .btn-outline {
+  border-color: rgba(0, 0, 0, 0.2);
+  color: #0f172a;
+}
+
+body.light-mode .btn-outline:hover {
+  background: rgba(0, 0, 0, 0.05);
+}
+
+body.light-mode .nav-link {
+  color: #334155;
+}
+
+body.light-mode .nav-link:hover,
+body.light-mode .nav-link.active {
+  color: var(--primary-purple);
+}
+
+/* Nav & Floating Light/Dark Mode Toggle Buttons */
+.theme-toggle-nav-btn,
+.mode-toggle-btn {
+  background: var(--bg-glass);
+  border: var(--glass-border);
+  color: var(--text-main);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 1rem;
+}
+
+.theme-toggle-nav-btn:hover,
+.mode-toggle-btn:hover {
+  background: var(--primary-purple);
+  color: #ffffff;
+  transform: scale(1.1);
+}
+
 /* Reset & Base Setup */
 * {
   margin: 0;
