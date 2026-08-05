@@ -1,0 +1,665 @@
+/* ============================================================
+   AI Career Portfolio - HR Career Bot CSS
+   ============================================================ */
+
+/* -- HR Chatbot Tab Container -- */
+#tab-hr-chatbot {
+  display: none;
+  flex-direction: column;
+  gap: 0;
+  height: calc(100vh - 260px);
+  min-height: 600px;
+}
+
+#tab-hr-chatbot.active {
+  display: flex;
+}
+
+/* -- Main Layout -- */
+.hr-chatbot-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 20px;
+  height: 100%;
+}
+
+/* -- Sidebar -- */
+.hr-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.hr-sidebar-card {
+  background: var(--glass-bg, rgba(255,255,255,0.05));
+  border: 1px solid var(--glass-border, rgba(255,255,255,0.1));
+  border-radius: 16px;
+  padding: 18px;
+  backdrop-filter: blur(12px);
+}
+
+.hr-sidebar-card h4 {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted, #94a3b8);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 12px;
+}
+
+/* -- Assessment Progress -- */
+.assessment-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.step-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  transition: all 0.3s ease;
+}
+
+.step-item.active {
+  background: rgba(139, 92, 246, 0.15);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.step-item.done {
+  opacity: 0.6;
+}
+
+.step-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.08);
+  border: 2px solid rgba(255,255,255,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+
+.step-item.active .step-dot {
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  border-color: #8b5cf6;
+  color: white;
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.5);
+}
+
+.step-item.done .step-dot {
+  background: rgba(16, 185, 129, 0.3);
+  border-color: #10b981;
+  color: #10b981;
+}
+
+.step-label {
+  font-size: 0.78rem;
+  color: var(--text-secondary, #cbd5e1);
+  font-weight: 500;
+}
+
+.step-item.active .step-label {
+  color: #c4b5fd;
+  font-weight: 600;
+}
+
+/* -- Score Display -- */
+.hr-score-display {
+  text-align: center;
+}
+
+.hr-score-ring-wrap {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  margin: 0 auto 12px;
+}
+
+.hr-score-ring {
+  transform: rotate(-90deg);
+}
+
+.hr-score-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+.hr-score-num {
+  display: block;
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text-primary, #f1f5f9);
+  line-height: 1;
+}
+
+.hr-score-denom {
+  font-size: 0.65rem;
+  color: var(--text-muted, #94a3b8);
+}
+
+.score-label-text {
+  font-size: 0.8rem;
+  color: var(--text-muted, #94a3b8);
+  margin-bottom: 6px;
+}
+
+.score-level-badge {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: rgba(139, 92, 246, 0.2);
+  color: #c4b5fd;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+/* -- Reset Button -- */
+.hr-reset-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.08);
+  color: #f87171;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.hr-reset-btn:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+/* -- Chat Panel -- */
+.hr-chat-panel {
+  display: flex;
+  flex-direction: column;
+  background: var(--glass-bg, rgba(255,255,255,0.03));
+  border: 1px solid var(--glass-border, rgba(255,255,255,0.08));
+  border-radius: 20px;
+  overflow: hidden;
+  height: 100%;
+}
+
+/* -- Chat Header -- */
+.hr-chat-header {
+  padding: 18px 22px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(99, 102, 241, 0.15));
+  border-bottom: 1px solid rgba(139, 92, 246, 0.2);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-shrink: 0;
+}
+
+.hr-bot-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: white;
+  box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4);
+  flex-shrink: 0;
+}
+
+.hr-bot-info h4 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary, #f1f5f9);
+  margin: 0 0 2px;
+}
+
+.hr-bot-info .hr-online-status {
+  font-size: 0.72rem;
+  color: #10b981;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hr-online-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  animation: pulse-online 2s infinite;
+}
+
+@keyframes pulse-online {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.hr-header-badge {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: rgba(139, 92, 246, 0.2);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  color: #c4b5fd;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+/* -- Messages Area -- */
+.hr-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scroll-behavior: smooth;
+}
+
+.hr-messages::-webkit-scrollbar {
+  width: 5px;
+}
+.hr-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+.hr-messages::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.3);
+  border-radius: 10px;
+}
+
+/* -- Message Bubbles -- */
+.hr-msg {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  animation: msgSlideIn 0.3s ease;
+}
+
+@keyframes msgSlideIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hr-msg.user {
+  flex-direction: row-reverse;
+}
+
+.hr-msg-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+
+.hr-msg.bot .hr-msg-avatar {
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  color: white;
+}
+
+.hr-msg.user .hr-msg-avatar {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  color: white;
+}
+
+.hr-msg-bubble {
+  max-width: 75%;
+  padding: 12px 16px;
+  border-radius: 16px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-primary, #f1f5f9);
+}
+
+.hr-msg.bot .hr-msg-bubble {
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  border-top-left-radius: 4px;
+}
+
+.hr-msg.user .hr-msg-bubble {
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-top-right-radius: 4px;
+  text-align: right;
+}
+
+/* -- Markdown in bubbles -- */
+.hr-msg-bubble strong { color: #c4b5fd; }
+.hr-msg-bubble code {
+  background: rgba(0,0,0,0.3);
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-family: 'Fira Code', monospace;
+  font-size: 0.82rem;
+  color: #7dd3fc;
+}
+
+.hr-msg-bubble pre {
+  background: rgba(0,0,0,0.35);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  margin: 8px 0;
+  font-family: 'Fira Code', 'Courier New', monospace;
+  font-size: 0.82rem;
+  color: #7dd3fc;
+  line-height: 1.5;
+}
+
+/* Assessment result card inside bubble */
+.hr-msg-bubble h2 { font-size: 1.05rem; color: #c4b5fd; margin-bottom: 6px; }
+.hr-msg-bubble h3 { font-size: 0.9rem; color: #a5f3fc; margin: 10px 0 4px; }
+.hr-msg-bubble ul, .hr-msg-bubble ol { padding-left: 18px; margin: 4px 0; }
+.hr-msg-bubble li { margin-bottom: 3px; }
+.hr-msg-bubble blockquote {
+  border-left: 3px solid #8b5cf6;
+  padding-left: 12px;
+  margin: 10px 0;
+  color: #94a3b8;
+  font-style: italic;
+}
+.hr-msg-bubble hr {
+  border: none;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  margin: 10px 0;
+}
+
+/* -- Typing Indicator -- */
+.hr-typing-bubble {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 16px;
+}
+.hr-typing-bubble span {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: #8b5cf6;
+  display: inline-block;
+  animation: typing-bounce 1.2s infinite;
+}
+.hr-typing-bubble span:nth-child(2) { animation-delay: 0.2s; }
+.hr-typing-bubble span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing-bounce {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+  30% { transform: translateY(-6px); opacity: 1; }
+}
+
+/* -- Quick Option Chips -- */
+.hr-options-row {
+  padding: 10px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+  background: rgba(0,0,0,0.15);
+  flex-shrink: 0;
+}
+
+.hr-option-chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: rgba(139, 92, 246, 0.12);
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  color: #c4b5fd;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.hr-option-chip:hover {
+  background: rgba(139, 92, 246, 0.25);
+  border-color: rgba(139, 92, 246, 0.5);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.25);
+}
+
+.hr-option-chip:active { transform: translateY(0); }
+
+/* -- Code Input Area -- */
+.hr-code-area {
+  padding: 0 20px 10px;
+  display: none;
+  flex-shrink: 0;
+}
+
+.hr-code-area.visible { display: block; }
+
+.hr-code-input {
+  width: 100%;
+  min-height: 100px;
+  background: rgba(0,0,0,0.4);
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  border-radius: 12px;
+  padding: 12px 14px;
+  color: #7dd3fc;
+  font-family: 'Fira Code', 'Courier New', monospace;
+  font-size: 0.82rem;
+  resize: vertical;
+  transition: border-color 0.2s;
+}
+
+.hr-code-input:focus {
+  outline: none;
+  border-color: rgba(139, 92, 246, 0.6);
+}
+
+/* -- Input Box -- */
+.hr-input-area {
+  padding: 14px 20px;
+  border-top: 1px solid rgba(255,255,255,0.07);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  background: rgba(0,0,0,0.2);
+  flex-shrink: 0;
+}
+
+.hr-text-input {
+  flex: 1;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  color: var(--text-primary, #f1f5f9);
+  font-size: 0.88rem;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.hr-text-input::placeholder { color: var(--text-muted, #64748b); }
+
+.hr-text-input:focus {
+  outline: none;
+  border-color: rgba(139, 92, 246, 0.5);
+  background: rgba(255,255,255,0.08);
+  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+}
+
+.hr-send-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  border: none;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 12px rgba(139, 92, 246, 0.3);
+  flex-shrink: 0;
+}
+
+.hr-send-btn:hover {
+  background: linear-gradient(135deg, #7c3aed, #4f46e5);
+  transform: scale(1.05);
+  box-shadow: 0 6px 18px rgba(139, 92, 246, 0.4);
+}
+
+.hr-send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* -- Code submit btn -- */
+.hr-code-submit-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 8px 16px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.15);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  color: #34d399;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hr-code-submit-btn:hover {
+  background: rgba(16, 185, 129, 0.25);
+}
+
+/* -- Assessment Banner (tab entry) -- */
+.hr-intro-banner {
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.15), rgba(99, 102, 241, 0.1));
+  border: 1px solid rgba(139, 92, 246, 0.25);
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-shrink: 0;
+}
+
+.hr-intro-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: white;
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.35);
+  flex-shrink: 0;
+}
+
+.hr-intro-content h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary, #f1f5f9);
+  margin-bottom: 4px;
+}
+
+.hr-intro-content p {
+  font-size: 0.82rem;
+  color: var(--text-muted, #94a3b8);
+  margin: 0;
+}
+
+.hr-intro-start-btn {
+  margin-left: auto;
+  padding: 9px 18px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #8b5cf6, #6366f1);
+  border: none;
+  color: white;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 14px rgba(139, 92, 246, 0.3);
+}
+
+.hr-intro-start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+}
+
+/* -- Light mode overrides -- */
+.light-mode .hr-sidebar-card,
+.light-mode .hr-chat-panel {
+  background: rgba(255,255,255,0.8);
+  border-color: rgba(0,0,0,0.08);
+}
+
+.light-mode .hr-msg.bot .hr-msg-bubble {
+  background: rgba(139, 92, 246, 0.07);
+  border-color: rgba(139, 92, 246, 0.15);
+}
+
+.light-mode .hr-msg.user .hr-msg-bubble {
+  background: rgba(59, 130, 246, 0.08);
+  border-color: rgba(59, 130, 246, 0.2);
+}
+
+.light-mode .hr-msg-bubble,
+.light-mode .step-label {
+  color: #1e293b;
+}
+
+.light-mode .hr-text-input {
+  background: rgba(0,0,0,0.04);
+  border-color: rgba(0,0,0,0.12);
+  color: #1e293b;
+}
+
+.light-mode .hr-option-chip {
+  background: rgba(139, 92, 246, 0.08);
+  color: #7c3aed;
+}
+
+/* -- Responsive -- */
+@media (max-width: 900px) {
+  .hr-chatbot-layout {
+    grid-template-columns: 1fr;
+  }
+  .hr-sidebar {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .hr-msg-bubble { max-width: 90%; font-size: 0.82rem; }
+  .hr-chat-header { padding: 12px 14px; }
+  .hr-messages { padding: 14px; }
+  .hr-input-area { padding: 10px 14px; }
+}

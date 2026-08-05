@@ -307,7 +307,12 @@ function initFormUploads() {
           parsedResume.profilePhoto = profilePhotoPath;
         }
 
-        // Save session state to sessionStorage and localStorage
+        // Clear ALL stale session data first — must happen before saving new data
+        // so that no old resume info bleeds into the new session/portfolio
+        sessionStorage.clear();
+        localStorage.removeItem('currentResumeData');
+
+        // Save fresh parsed resume to both storages
         sessionStorage.setItem('currentResumeData', JSON.stringify(parsedResume));
         localStorage.setItem('currentResumeData', JSON.stringify(parsedResume));
 
