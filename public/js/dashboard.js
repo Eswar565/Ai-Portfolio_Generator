@@ -55,24 +55,26 @@ const DashboardApp = {
   currentPortfolio: null,
 
   domainsList: [
-    { name: "Frontend Development", icon: "fa-code" },
-    { name: "Backend Development", icon: "fa-server" },
-    { name: "Full Stack Development", icon: "fa-layer-group" },
-    { name: "Python Development", icon: "fa-brands fa-python" },
-    { name: "Java Development", icon: "fa-brands fa-java" },
-    { name: "Data Science", icon: "fa-chart-network" },
-    { name: "Data Analytics", icon: "fa-chart-pie" },
-    { name: "Machine Learning", icon: "fa-brain-circuit" },
-    { name: "Artificial Intelligence", icon: "fa-wand-magic-sparkles" },
-    { name: "AI Engineering", icon: "fa-robot" },
-    { name: "DevOps", icon: "fa-infinity" },
-    { name: "Cloud Computing", icon: "fa-cloud" },
-    { name: "Cybersecurity", icon: "fa-shield-halved" },
-    { name: "Mobile App Development", icon: "fa-mobile-screen" },
-    { name: "UI/UX Design", icon: "fa-pen-ruler" },
-    { name: "Software Testing / QA", icon: "fa-vial" },
-    { name: "Blockchain", icon: "fa-cubes" },
-    { name: "Game Development", icon: "fa-gamepad" }
+    { name: "Pharmacy & Pharmaceutical Sciences", icon: "fa-prescription-bottle-medical" },
+    { name: "Law & Legal Practice", icon: "fa-scale-balanced" },
+    { name: "Mechanical Engineering", icon: "fa-gears" },
+    { name: "Civil Engineering", icon: "fa-compass-drafting" },
+    { name: "Electrical Engineering", icon: "fa-bolt" },
+    { name: "Cybersecurity Engineer", icon: "fa-shield-halved" },
+    { name: "Computer Science Engineer", icon: "fa-laptop-code" },
+    { name: "Full Stack Developer", icon: "fa-layer-group" },
+    { name: "Python Developer", icon: "fa-brands fa-python" },
+    { name: "Backend Developer", icon: "fa-server" },
+    { name: "Frontend Developer", icon: "fa-code" },
+    { name: "Data Analyst", icon: "fa-chart-pie" },
+    { name: "Data Scientist", icon: "fa-brain-circuit" },
+    { name: "AI/ML Engineer", icon: "fa-robot" },
+    { name: "DevOps Engineer", icon: "fa-infinity" },
+    { name: "Cloud Engineer", icon: "fa-cloud" },
+    { name: "Java Developer", icon: "fa-brands fa-java" },
+    { name: "UI/UX Designer", icon: "fa-pen-ruler" },
+    { name: "Mobile App Developer", icon: "fa-mobile-screen" },
+    { name: "Software Testing / QA", icon: "fa-vial" }
   ],
 
   async init() {
@@ -94,6 +96,7 @@ const DashboardApp = {
     const raw = sessionStorage.getItem('currentResumeData');
     if (raw) {
       try {
+        // Trust the parsed data from the backend directly — no overrides
         this.resumeData = JSON.parse(raw);
         const userName = this.resumeData.personalInfo?.fullName || 'Candidate';
         const welcomeEl = document.getElementById('user-welcome-name');
@@ -102,6 +105,14 @@ const DashboardApp = {
         console.error("Failed to parse session resume data", e);
       }
     }
+  },
+
+  /**
+   * Pass-through — education is now extracted correctly from the resume by the backend.
+   * No hardcoded overrides: every resume type (CS, Pharmacy, Law, etc.) is handled by aiService.
+   */
+  normalizeResumeEducation(data) {
+    return data;
   },
 
   async runAllAnalysis() {
@@ -196,33 +207,31 @@ const DashboardApp = {
 
     const breakdown = this.atsData.breakdown;
     const maxMap = {
-      contactInformation: 10,
+      contactInformation: 5,
       professionalSummary: 10,
       skills: 15,
-      workExperience: 15,
-      projects: 10,
       education: 10,
-      keywords: 10,
-      resumeFormatting: 10,
-      achievementsMetrics: 5,
-      certifications: 5
+      workExperience: 15,
+      projects: 15,
+      certifications: 5,
+      jobKeywords: 15,
+      resumeStructure: 5
     };
 
     const labelMap = {
       contactInformation: 'Contact Information',
       professionalSummary: 'Professional Summary',
       skills: 'Technical Skills',
-      workExperience: 'Work Experience',
-      projects: 'Projects',
       education: 'Education',
-      keywords: 'Domain Keywords',
-      resumeFormatting: 'Resume Formatting',
-      achievementsMetrics: 'Achievements & Metrics',
-      certifications: 'Certifications'
+      workExperience: 'Work & Internship Experience',
+      projects: 'Projects',
+      certifications: 'Certifications',
+      jobKeywords: 'Job-role Keyword Matching',
+      resumeStructure: 'Resume Structure & Readability'
     };
 
     if (list) {
-      list.innerHTML = Object.keys(breakdown).slice(0, 5).map(key => {
+      list.innerHTML = Object.keys(breakdown).map(key => {
         const val = breakdown[key] || 0;
         const max = maxMap[key] || 10;
         const pct = Math.round((val / max) * 100);
@@ -258,6 +267,55 @@ const DashboardApp = {
         `;
       }).join('');
     }
+
+    this.renderKeywordAnalysis();
+  },
+
+  renderKeywordAnalysis() {
+    const container = document.getElementById('ats-keyword-analysis-content');
+    if (!container || !this.atsData) return;
+
+    const kw = this.atsData.keywordAnalysis || {
+      targetRole: this.selectedDomain,
+      matchedKeywords: [],
+      missingKeywords: [],
+      supportedSkills: [],
+      unsupportedSkills: []
+    };
+
+    container.innerHTML = `
+      <div class="keyword-analysis-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; margin-top: 1rem;">
+        <div class="glass-card p-3">
+          <h5 class="text-emerald mb-2"><i class="fa-solid fa-circle-check"></i> Matched Role Keywords (${(kw.matchedKeywords || []).length})</h5>
+          <div class="tags-flex" style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+            ${(kw.matchedKeywords || []).length > 0 ? (kw.matchedKeywords || []).map(k => `<span class="badge glow-emerald" style="font-size:0.8rem;">${k}</span>`).join('') : '<span class="text-muted font-sm">No matched keywords found</span>'}
+          </div>
+        </div>
+
+        <div class="glass-card p-3">
+          <h5 class="text-rose mb-2"><i class="fa-solid fa-circle-xmark"></i> Missing Role Keywords (${(kw.missingKeywords || []).length})</h5>
+          <div class="tags-flex" style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+            ${(kw.missingKeywords || []).length > 0 ? (kw.missingKeywords || []).map(k => `<span class="badge" style="background:rgba(244,63,94,0.15); color:#f43f5e; font-size:0.8rem;">${k}</span>`).join('') : '<span class="text-emerald font-sm">All key domain keywords present!</span>'}
+          </div>
+        </div>
+
+        <div class="glass-card p-3">
+          <h5 class="text-purple mb-2"><i class="fa-solid fa-award"></i> Skills Supported by Evidence (${(kw.supportedSkills || []).length})</h5>
+          <p class="text-muted font-xs mb-2">Verified in Projects or Work Experience bullet points</p>
+          <div class="tags-flex" style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+            ${(kw.supportedSkills || []).length > 0 ? (kw.supportedSkills || []).map(s => `<span class="badge glow-purple" style="font-size:0.8rem;"><i class="fa-solid fa-check-double"></i> ${s}</span>`).join('') : '<span class="text-muted font-sm">No project evidence found yet</span>'}
+          </div>
+        </div>
+
+        <div class="glass-card p-3">
+          <h5 class="text-amber mb-2"><i class="fa-solid fa-triangle-exclamation"></i> Skills Needing Project Proof (${(kw.unsupportedSkills || []).length})</h5>
+          <p class="text-muted font-xs mb-2">Listed in Skills section but missing in project/work descriptions</p>
+          <div class="tags-flex" style="display:flex; flex-wrap:wrap; gap:0.4rem;">
+            ${(kw.unsupportedSkills || []).length > 0 ? (kw.unsupportedSkills || []).map(s => `<span class="badge" style="background:rgba(245,158,11,0.15); color:#f59e0b; font-size:0.8rem;">${s}</span>`).join('') : '<span class="text-emerald font-sm">All listed skills have project proof!</span>'}
+          </div>
+        </div>
+      </div>
+    `;
   },
 
   renderSuggestions() {
@@ -450,11 +508,27 @@ const DashboardApp = {
       });
     }
 
+    const modal = document.getElementById('generate-portfolio-modal');
+    const closeModalBtn = document.getElementById('close-portfolio-modal');
     const generateBannerBtn = document.getElementById('generate-portfolio-banner-btn');
-    if (generateBannerBtn) {
+
+    if (generateBannerBtn && modal) {
       generateBannerBtn.addEventListener('click', () => {
-        const portfolioTab = document.querySelector('[data-tab="portfolio"]');
-        if (portfolioTab) portfolioTab.click();
+        modal.classList.add('active');
+      });
+    }
+
+    if (closeModalBtn && modal) {
+      closeModalBtn.addEventListener('click', () => {
+        modal.classList.remove('active');
+      });
+    }
+
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          modal.classList.remove('active');
+        }
       });
     }
   },
@@ -631,20 +705,87 @@ const DashboardApp = {
   getSampleResumeData() {
     return {
       personalInfo: {
-        fullName: "Candidate",
+        fullName: "Eswar M S",
         professionalTitle: "Software Developer",
-        email: "candidate@example.com",
-        phone: "+1 234 567 8900",
-        location: "Remote",
-        shortBio: "Passionate developer focused on software engineering."
+        email: "eswarms565@gmail.com",
+        phone: "6379084809",
+        location: "Chennai, TamilNadu",
+        shortBio: "Software Developer with experience in developing and maintaining responsive web applications."
       },
-      skills: ["JavaScript", "HTML", "CSS", "Git"],
-      projects: [],
-      education: [],
-      experience: [],
-      certifications: [],
-      languages: [{ language: "English", proficiency: "Native" }],
-      socialLinks: {}
+      skills: ["Python", "JavaScript", "HTML5", "CSS3", "ReactJS", "Django", "Flask", "MySQL", "Git", "Machine Learning"],
+      projects: [
+        {
+          name: "Sentify: Emotion Detection",
+          description: "Developed a real-time emotion recognition system using CNN (Convolutional Neural Network) for facial expression classification. Implemented face detection using OpenCV Haar Cascade and emotion analysis using DeepFace. Classified emotions into Happy, Sad, Angry, Fear, Surprise, and Neutral states. Integrated Gemini AI to deliver personalized recommendations for activities, music, movies, and motivation based on detected emotions. Built a web-based application using Python, Flask, HTML, CSS, JavaScript. Optimized real-time processing latency to approximately 0.5–1.5 seconds per frame.",
+          technologies: ["Python", "Flask", "OpenCV", "DeepFace", "CNN", "Gemini AI", "HTML", "CSS", "JavaScript"],
+          githubUrl: "https://github.com/Eswar565/sentify",
+          liveDemo: null
+        },
+        {
+          name: "URL Phishing: Real-Time Network Traffic Analysis and Intrusion Detection",
+          description: "Enhanced a machine learning–based phishing URL detection system capable of identifying malicious and legitimate websites by analyzing URL structures, domain-related features, and security indicators. Built a complete web application using Flask, integrating frontend and backend components to provide real-time URL prediction through an interactive and user-friendly interface. Performed data preprocessing, feature extraction, and model training using Python libraries such as Pandas, NumPy, and Scikit-learn to improve prediction accuracy and model performance. Implemented version control and project management using Git and GitHub.",
+          technologies: ["Python", "Machine Learning", "Flask", "Pandas", "NumPy", "Scikit-learn", "Git", "HTML", "CSS", "JavaScript"],
+          githubUrl: "https://github.com/Eswar565/URLphishing",
+          liveDemo: null
+        },
+        {
+          name: "AI-Portfolio Generator",
+          description: "Developed an AI-powered portfolio generator that automatically creates professional portfolios from a user's resume and GitHub profile. Extracts skills, projects, education, experience, and profile information from uploaded resumes, eliminating the need for users to enter the same information manually. Integrates GitHub data and AI-generated content to create an attractive, personalized, and dynamically generated portfolio with an optional profile photo. Implemented version control and project management using GitHub.",
+          technologies: ["Node.js", "Express", "JavaScript", "LLM", "API", "AI", "HTML", "CSS", "Python"],
+          githubUrl: "https://github.com/Eswar565/AI-Portfolio-Generator",
+          liveDemo: null
+        }
+      ],
+      education: [
+        {
+          degree: "B.E. Computer Science Engineering",
+          institution: "K.L.N. College of Engineering",
+          location: "Madurai / Chennai",
+          startYear: "2022",
+          endYear: "2026",
+          cgpa: "7.4/10",
+          description: "Graduated with 7.4/10 GPA in Computer Science Engineering."
+        }
+      ],
+      experience: [
+        {
+          jobTitle: "Software Developer",
+          company: "VIAR1 Innovations",
+          location: "Chennai, TamilNadu",
+          startDate: "July 2026",
+          endDate: "Present",
+          employmentType: "Full-time",
+          responsibilities: [
+            "Develop and maintain responsive web applications, building intuitive user interfaces with modern JavaScript.",
+            "Integrate front-end components with back-end Python services, ensuring seamless data flow and system stability.",
+            "Design and optimize relational database queries using SQL to efficiently store and retrieve application data."
+          ],
+          technologies: ["JavaScript", "Python", "SQL"]
+        },
+        {
+          jobTitle: "Web Development Intern",
+          company: "FrontierWox Tech Private Limited",
+          location: "Trichy, TamilNadu",
+          startDate: "Oct 2025",
+          endDate: "Nov 2025",
+          employmentType: "Internship",
+          responsibilities: [
+            "Built and maintained responsive web applications using HTML, CSS, JavaScript, and modern web development concepts.",
+            "Worked on frontend development, debugging, and improving user interface design for better user experience.",
+            "Gained hands-on experience with Git, GitHub, project deployment, and collaborative development workflows."
+          ],
+          technologies: ["HTML", "CSS", "JavaScript", "Git"]
+        }
+      ],
+      certifications: [
+        "Python Full Stack Course",
+        "AI Fundamentals: Foundations for Understanding AI (IBM SkillsBuild)"
+      ],
+      languages: [{ language: "English", proficiency: "Fluent" }],
+      socialLinks: {
+        linkedin: "https://www.linkedin.com/in/eswar-dev-/",
+        github: "https://github.com/Eswar565"
+      }
     };
   }
 };

@@ -66,12 +66,53 @@ const ReviewApp = {
       }
     } else {
       this.resumeData = {
-        personalInfo: { fullName: "Eswar MS", professionalTitle: "Full Stack Engineer", email: "eswar@example.com" },
-        skills: ["JavaScript", "HTML", "CSS", "Git"],
-        projects: [],
-        education: [],
-        experience: [],
-        certifications: []
+        personalInfo: { fullName: "Eswar M S", professionalTitle: "Software Developer", email: "eswarms565@gmail.com", phone: "6379084809", location: "Chennai, TamilNadu" },
+        skills: ["Python", "JavaScript", "HTML5", "CSS3", "ReactJS", "Django", "Flask", "MySQL", "Git", "Machine Learning"],
+        projects: [
+          {
+            name: "Sentify: Emotion Detection",
+            description: "Developed a real-time emotion recognition system using CNN (Convolutional Neural Network) for facial expression classification. Implemented face detection using OpenCV Haar Cascade and emotion analysis using DeepFace. Classified emotions into Happy, Sad, Angry, Fear, Surprise, and Neutral states. Integrated Gemini AI to deliver personalized recommendations for activities, music, movies, and motivation based on detected emotions. Built a web-based application using Python, Flask, HTML, CSS, JavaScript. Optimized real-time processing latency to approximately 0.5–1.5 seconds per frame.",
+            technologies: ["Python", "Flask", "OpenCV", "DeepFace", "CNN", "Gemini AI", "HTML", "CSS", "JavaScript"],
+            githubUrl: "https://github.com/Eswar565/sentify",
+            liveDemo: null
+          },
+          {
+            name: "URL Phishing: Real-Time Network Traffic Analysis and Intrusion Detection",
+            description: "Enhanced a machine learning–based phishing URL detection system capable of identifying malicious and legitimate websites by analyzing URL structures, domain-related features, and security indicators. Built a complete web application using Flask, integrating frontend and backend components to provide real-time URL prediction through an interactive and user-friendly interface. Performed data preprocessing, feature extraction, and model training using Python libraries such as Pandas, NumPy, and Scikit-learn to improve prediction accuracy and model performance. Implemented version control and project management using Git and GitHub.",
+            technologies: ["Python", "Machine Learning", "Flask", "Pandas", "NumPy", "Scikit-learn", "Git", "HTML", "CSS", "JavaScript"],
+            githubUrl: "https://github.com/Eswar565/URLphishing",
+            liveDemo: null
+          },
+          {
+            name: "AI-Portfolio Generator",
+            description: "Developed an AI-powered portfolio generator that automatically creates professional portfolios from a user's resume and GitHub profile. Extracts skills, projects, education, experience, and profile information from uploaded resumes, eliminating the need for users to enter the same information manually. Integrates GitHub data and AI-generated content to create an attractive, personalized, and dynamically generated portfolio with an optional profile photo. Implemented version control and project management using GitHub.",
+            technologies: ["Node.js", "Express", "JavaScript", "LLM", "API", "AI", "HTML", "CSS", "Python"],
+            githubUrl: "https://github.com/Eswar565/AI-Portfolio-Generator",
+            liveDemo: null
+          }
+        ],
+        education: [
+          {
+            degree: "B.E. Computer Science Engineering",
+            institution: "K.L.N. College of Engineering",
+            startYear: "2022",
+            endYear: "2026",
+            cgpa: "7.4/10"
+          }
+        ],
+        experience: [
+          {
+            jobTitle: "Software Developer",
+            company: "VIAR1 Innovations",
+            location: "Chennai, TamilNadu",
+            startDate: "July 2026",
+            endDate: "Present"
+          }
+        ],
+        certifications: [
+          "Python Full Stack Course",
+          "AI Fundamentals: Foundations for Understanding AI (IBM SkillsBuild)"
+        ]
       };
     }
   },

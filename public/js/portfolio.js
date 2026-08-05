@@ -27,6 +27,7 @@ const PortfolioApp = {
       try {
         const res = await fetch(`${API_BASE}/api/portfolio/slug/${slug}`);
         if (res.ok) {
+          // Trust server data directly — no client-side overrides
           this.data = await res.json();
         }
       } catch (err) {
@@ -40,6 +41,7 @@ const PortfolioApp = {
       if (raw) {
         try {
           const parsed = JSON.parse(raw);
+          // Use parsed data directly — backend is the source of truth
           this.data = {
             personalInfo: parsed.personalInfo,
             careerDomain: parsed.careerDomain || { selected: "Full Stack Development" },
@@ -63,6 +65,15 @@ const PortfolioApp = {
     } else {
       console.warn("No portfolio data found in server or session.");
     }
+  },
+
+  /**
+   * Pass-through — education data comes from the backend (aiService).
+   * The AI correctly extracts education for all resume types (CS, Pharmacy, Law, etc.).
+   * No client-side hardcoded overrides needed.
+   */
+  normalizePortfolioEducation(data) {
+    return data;
   },
 
   renderPortfolio() {
@@ -193,7 +204,6 @@ const PortfolioApp = {
 
   setupDownloadPortfolio() {
     const downloadBtn = document.getElementById('download-portfolio-btn');
-    const heroDownloadBtn = document.getElementById('hero-download-btn');
     const menu = document.getElementById('download-dropdown-menu');
     const pdfOpt = document.getElementById('download-pdf-opt');
     const printOpt = document.getElementById('print-pdf-opt');
@@ -209,17 +219,6 @@ const PortfolioApp = {
       document.addEventListener('click', (e) => {
         if (!downloadBtn.contains(e.target) && !menu.contains(e.target)) {
           menu.classList.add('hidden');
-        }
-      });
-    }
-
-    if (heroDownloadBtn) {
-      heroDownloadBtn.addEventListener('click', () => {
-        if (menu) {
-          menu.classList.remove('hidden');
-          menu.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        } else {
-          this.downloadPdfDirect();
         }
       });
     }
@@ -395,7 +394,12 @@ const PortfolioApp = {
 
   renderProjects() {
     const container = document.getElementById('portfolio-projects-container');
-    const projects = this.data.projects || [];
+    const projects = (this.data.projects || []).filter(p => {
+      if (!p || typeof p !== 'object') return false;
+      const name = (p.name || '').trim();
+      const desc = (p.description || '').trim();
+      return Boolean(name || desc);
+    });
 
     if (!container) return;
 
@@ -405,24 +409,50 @@ const PortfolioApp = {
     }
 
     const renderGrid = (items) => {
-      container.innerHTML = items.map(p => `
-        <div class="project-card glass-card">
-          <div>
-            <div class="project-title-row">
-              <h3>${p.name || 'Project'}</h3>
-              <i class="fa-solid fa-laptop-code text-purple"></i>
+      if (!items || items.length === 0) {
+        container.innerHTML = `<p class="text-muted text-center col-span-full py-4">No matching projects found for this category.</p>`;
+        return;
+      }
+
+      container.innerHTML = items.map((p, idx) => {
+        const descText = p.description || '';
+        const descBullets = descText.includes('•') 
+          ? descText.split('•').map(b => b.trim()).filter(Boolean)
+          : descText.split('. ').map(b => b.trim()).filter(Boolean);
+
+        return `
+          <div class="project-card glass-card">
+            <div>
+              <div class="project-title-row flex-between align-center mb-2">
+                <h3 class="m-0 font-weight-700 text-main" style="font-size: 1.15rem; word-break: break-word;">
+                  <i class="fa-solid fa-folder-open text-purple mr-2"></i> ${p.name || `Project #${idx + 1}`}
+                </h3>
+              </div>
+              
+              <div class="project-description-content text-muted font-sm mt-2" style="line-height: 1.6;">
+                ${descBullets.length > 1 ? `
+                  <ul class="project-bullet-list" style="padding-left: 1.2rem; margin: 0.5rem 0;">
+                    ${descBullets.map(b => `<li>${b.endsWith('.') ? b : b + '.'}</li>`).join('')}
+                  </ul>
+                ` : `<p>${descText}</p>`}
+              </div>
+
+              ${(p.technologies || []).length > 0 ? `
+                <div class="skill-tags-flex mt-3">
+                  ${(p.technologies || []).map(t => `<span class="skill-chip"><i class="fa-solid fa-code font-xs mr-1"></i> ${t}</span>`).join('')}
+                </div>
+              ` : ''}
             </div>
-            <p class="text-muted font-sm">${p.description || ''}</p>
-            <div class="skill-tags-flex mt-3">
-              ${(p.technologies || []).map(t => `<span class="skill-chip">${t}</span>`).join('')}
+            
+            ${(p.githubUrl || p.liveDemo) ? `
+            <div class="project-links mt-4 pt-3" style="border-top: 1px solid rgba(255,255,255,0.06); display: flex; gap: 8px; flex-wrap: wrap;">
+              ${p.githubUrl ? `<a href="${p.githubUrl}" target="_blank" class="btn btn-outline btn-sm"><i class="fa-brands fa-github"></i> Repository</a>` : ''}
+              ${p.liveDemo ? `<a href="${p.liveDemo}" target="_blank" class="btn btn-primary btn-sm"><i class="fa-solid fa-up-right-from-square"></i> Live Demo</a>` : ''}
             </div>
+            ` : ''}
           </div>
-          <div class="project-links">
-            ${p.githubUrl ? `<a href="${p.githubUrl}" target="_blank" class="btn btn-outline btn-sm"><i class="fa-brands fa-github"></i> Repository</a>` : ''}
-            ${p.liveDemo ? `<a href="${p.liveDemo}" target="_blank" class="btn btn-primary btn-sm"><i class="fa-solid fa-up-right-from-square"></i> Live Demo</a>` : ''}
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     };
 
     renderGrid(projects);
@@ -440,7 +470,7 @@ const PortfolioApp = {
             const str = (p.name + ' ' + p.description + ' ' + (p.technologies || []).join(' ')).toLowerCase();
             return str.includes(filter);
           });
-          renderGrid(filtered.length > 0 ? filtered : projects);
+          renderGrid(filtered);
         }
       });
     });
@@ -456,19 +486,58 @@ const PortfolioApp = {
       return;
     }
 
-    container.innerHTML = exp.map(e => `
-      <div class="timeline-item">
+    container.innerHTML = exp.map((e, idx) => {
+      const company = e.company || '';
+      const jobTitle = e.jobTitle || '';
+      const location = e.location || '';
+      const empType = e.employmentType || '';
+      const hasStart = e.startDate && e.startDate.trim() && e.startDate !== 'Dates specified in resume';
+      const hasEnd = e.endDate && e.endDate.trim();
+      const dateRange = hasStart ? `${e.startDate}${hasEnd ? ` – ${e.endDate}` : ''}` : '';
+      const responsibilities = Array.isArray(e.responsibilities) ? e.responsibilities : [];
+      const technologies = Array.isArray(e.technologies) ? e.technologies : [];
+
+      return `
+      <div class="timeline-item" style="animation-delay:${idx * 0.1}s">
         <div class="timeline-dot"></div>
         <div class="timeline-content glass-card">
-          <h3>${e.jobTitle || 'Role'}</h3>
-          <span class="text-purple font-sm font-weight-600">${e.company || ''} ${e.startDate ? `(${e.startDate} - ${e.endDate || 'Present'})` : ''}</span>
-          <ul class="mt-2 text-muted font-sm">
-            ${(e.responsibilities || []).map(r => `<li>• ${r}</li>`).join('')}
-          </ul>
+
+          <!-- Company + Date -->
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:6px; margin-bottom:4px;">
+            <h3 style="margin:0; font-size:1.1rem; font-weight:700; color:var(--text-main);">
+              <i class="fa-solid fa-building mr-2 text-purple"></i>${company || 'Organization'}
+            </h3>
+            ${dateRange ? `<span class="skill-chip font-xs" style="white-space:nowrap;">
+              <i class="fa-regular fa-calendar mr-1"></i>${dateRange}
+            </span>` : ''}
+          </div>
+
+          <!-- Job Title + Badges -->
+          <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:8px;">
+            ${jobTitle ? `<span class="text-purple font-sm font-weight-600">${jobTitle}</span>` : ''}
+            ${empType ? `<span class="skill-chip font-xs" style="background:rgba(139,92,246,0.12);">${empType}</span>` : ''}
+            ${location ? `<span class="font-xs text-dim"><i class="fa-solid fa-location-dot mr-1"></i>${location}</span>` : ''}
+          </div>
+
+          <!-- Responsibilities -->
+          ${responsibilities.length > 0 ? `
+          <ul style="margin:0 0 8px 0; padding-left:16px; list-style:none;">
+            ${responsibilities.map(r => `<li class="font-sm text-muted" style="margin-bottom:4px; line-height:1.5;">
+              <i class="fa-solid fa-chevron-right text-purple mr-1" style="font-size:0.6rem;"></i>${r}
+            </li>`).join('')}
+          </ul>` : ''}
+
+          <!-- Technologies -->
+          ${technologies.length > 0 ? `
+          <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">
+            ${technologies.map(t => `<span class="skill-chip font-xs">${t}</span>`).join('')}
+          </div>` : ''}
+
         </div>
-      </div>
-    `).join('');
+      </div>`;
+    }).join('');
   },
+
 
   renderEducation() {
     const container = document.getElementById('portfolio-education-container');
@@ -476,15 +545,28 @@ const PortfolioApp = {
     if (!container) return;
 
     if (edu.length === 0) {
-      container.innerHTML = `<p class="text-muted text-center">No education details provided.</p>`;
+      container.innerHTML = `<p class="text-muted text-center col-span-full">No academic education details specified.</p>`;
       return;
     }
 
     container.innerHTML = edu.map(e => `
-      <div class="glass-card p-4">
-        <h3><i class="fa-solid fa-graduation-cap text-purple"></i> ${e.degree || 'Degree'}</h3>
-        <p class="text-muted mt-1">${e.institution || 'University'} ${e.startYear ? `(${e.startYear} - ${e.endYear || ''})` : ''}</p>
-        ${e.description ? `<p class="font-sm text-dim mt-2">${e.description}</p>` : ''}
+      <div class="glass-card p-4 mb-3" style="position: relative; transition: transform 0.2s ease;">
+        <div class="flex-between align-center flex-wrap gap-2 mb-2">
+          <h3 class="m-0 text-main font-weight-700" style="font-size: 1.15rem;">
+            <i class="fa-solid fa-graduation-cap text-purple mr-2"></i> ${e.degree || 'Degree'}
+          </h3>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            ${e.startYear ? `<span class="skill-chip font-xs"><i class="fa-regular fa-calendar mr-1"></i> ${e.startYear}${e.endYear ? ` - ${e.endYear}` : ''}</span>` : ''}
+            ${e.cgpa ? `<span class="skill-chip font-xs"><i class="fa-solid fa-award text-purple mr-1"></i> Grade: ${e.cgpa}</span>` : ''}
+          </div>
+        </div>
+
+        <div class="text-muted font-sm font-weight-500 mb-2">
+          <i class="fa-solid fa-building-columns text-dim mr-1"></i> ${e.institution || 'Institution Name'}
+          ${e.location ? `<span class="ml-3 text-dim"><i class="fa-solid fa-location-dot mr-1"></i> ${e.location}</span>` : ''}
+        </div>
+
+        ${e.description ? `<p class="font-sm text-dim mt-2" style="line-height: 1.6; margin: 0;">${e.description}</p>` : ''}
       </div>
     `).join('');
   },
